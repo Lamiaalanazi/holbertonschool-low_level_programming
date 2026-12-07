@@ -1,0 +1,30 @@
+#ifndef HASH_TABLES_H
+#define HASH_TABLES_H
+
+/**
+ * struct hash_node_s - node in a hash table bucket
+ * @key: unique string key
+ * @value: value associated with the key
+ * @next: pointer to the next node in the bucket
+ */
+typedef struct hash_node_s
+{
+	char *key;
+	char *value;
+	struct hash_node_s *next;
+} hash_node_t;
+
+/**
+ * struct hash_table_s - hash table using separate chaining
+ * @size: number of buckets in the array
+ * @array: array of pointers to the first node in each bucket
+ */
+typedef struct hash_table_s
+{
+	unsigned long int size;
+	hash_node_t **array;
+} hash_table_t;
+
+hash_table_t *hash_table_create(unsigned long int size);
+
+#endif

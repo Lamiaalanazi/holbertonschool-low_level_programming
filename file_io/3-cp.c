@@ -31,29 +31,37 @@ void close_fd(int fd)
 void copy_file(char *file_from, char *file_to)
 {
 	char buffer[BUFFER_SIZE];
-	ssize_t n_read = 1;
+	ssize_t n_read = -1;
 	int fd_from, fd_to;
 
 	fd_from = open(file_from, O_RDONLY);
-	if (fd_from == -1)
+	if (fd_from != -1)
+		n_read = read(fd_from, buffer, BUFFER_SIZE);
+	if (n_read == -1)
 	{
 		dprintf(STDERR_FILENO, "Error: Can't read from file %s\n", file_from);
 		exit(98);
 	}
 
 	fd_to = open(file_to, O_WRONLY | O_CREAT | O_TRUNC, 0664);
+	if (fd_to == -1)
+	{
+		dprintf(STDERR_FILENO, "Error: Can't write to %s\n", file_to);
+		exit(99);
+	}
+
 	while (n_read > 0)
 	{
+		if (write(fd_to, buffer, n_read) != n_read)
+		{
+			dprintf(STDERR_FILENO, "Error: Can't write to %s\n", file_to);
+			exit(99);
+		}
 		n_read = read(fd_from, buffer, BUFFER_SIZE);
 		if (n_read == -1)
 		{
 			dprintf(STDERR_FILENO, "Error: Can't read from file %s\n", file_from);
 			exit(98);
-		}
-		if (fd_to == -1 || write(fd_to, buffer, n_read) != n_read)
-		{
-			dprintf(STDERR_FILENO, "Error: Can't write to %s\n", file_to);
-			exit(99);
 		}
 	}
 
